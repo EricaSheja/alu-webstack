@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# displays the DNS A record for one or all of a domain's key subdomains
+
+print_subdomain_info() {
+    domain="$1"
+    subdomain="$2"
+    read -r record_type destination <<< "$(dig "$subdomain.$domain" | awk '/^;; ANSWER SECTION:/{getline; print $4, $5}')"
+    echo "The subdomain $subdomain is a $record_type record and points to $destination"
+}
+
+domain="$1"
+subdomain="$2"
+
+if [ -n "$subdomain" ]; then
+    print_subdomain_info "$domain" "$subdomain"
+else
+    for sub in www lb-01 web-01 web-02; do
+        print_subdomain_info "$domain" "$sub"
+    done
+fi
